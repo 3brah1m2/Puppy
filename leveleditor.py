@@ -27,6 +27,8 @@ selected_tile = 1
 clock = pygame.time.Clock()
 font = pygame.font.SysFont("Arial", 20)
 
+current_level = "level.json"
+
 def draw_grid():
     for row in range(ROWS):
         for col in range(COLS):
@@ -36,23 +38,37 @@ def draw_grid():
             pygame.draw.rect(screen, (50, 50, 50), (col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE), 1)
 
 def draw_preview():
-    preview_rect = pygame.Rect(10, 10, 120, 60)
+    preview_rect = pygame.Rect(10, 10, 150, 60)
     pygame.draw.rect(screen, (255, 255, 255), preview_rect)
     pygame.draw.rect(screen, (0, 0, 0), preview_rect, 2)
 
     screen.blit(TILE_TYPES[selected_tile]["image"], (20, 20))
     label = font.render(TILE_TYPES[selected_tile]["name"], True, (0, 0, 0))
-    screen.blit(label, (60, 25))
+    screen.blit(label, (60, 20))
+
+    file_label = font.render(current_level, True, (0, 0, 0))
+    screen.blit(file_label, (20, 45))
 
 def save_level():
-    with open("level.json", "w") as f:
+    with open(current_level, "w") as f:
         json.dump(grid, f)
 
 def load_level():
     global grid
-    if os.path.exists("level.json"):
-        with open("level.json", "r") as f:
-            grid = json.load(f)
+    if os.path.exists(current_level) and os.path.getsize(current_level) > 0:
+        try:
+            with open(current_level, "r") as f:
+                grid = json.load(f)
+        except json.JSONDecodeError:
+            print(f"⚠ Error: {current_level} is corrupted. Resetting to empty grid.")
+            grid = [[0 for _ in range(COLS)] for _ in range(ROWS)]
+            save_level()
+    else:
+        print(f"⚠ {current_level} not found. Creating new level file.")
+        grid = [[0 for _ in range(COLS)] for _ in range(ROWS)]
+        save_level()
+
+load_level()
 
 running = True
 while running:
@@ -72,6 +88,21 @@ while running:
             if event.key == pygame.K_s:
                 save_level()
             if event.key == pygame.K_l:
+                load_level()
+            if event.key == pygame.K_n:
+                current_level = "level2.json"
+                load_level()
+            if event.key == pygame.K_m:
+                current_level = "level.json"
+                load_level()
+            if event.key == pygame.K_b:
+                current_level = "level3.json"
+                load_level()
+            if event.key == pygame.K_v:
+                current_level = "level4.json"
+                load_level()
+            if event.key == pygame.K_c:
+                current_level = "level5.json"
                 load_level()
 
         if pygame.mouse.get_pressed()[0]:
